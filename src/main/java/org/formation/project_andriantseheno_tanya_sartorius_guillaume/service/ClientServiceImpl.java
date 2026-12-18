@@ -106,19 +106,29 @@ public class ClientServiceImpl implements ClientService {
         }
 
         ClientEntity client = optionalClient.get();
+        double tolerance = 0.0001;
 
-        if (client.getCompteBancaire() != null && client.getCompteBancaire().getSolde() != 0.0) {
+        if (client.getCompteBancaire() != null && Math.abs(client.getCompteBancaire().getSolde()) > tolerance) {
             throw new IllegalStateException(
                     "Suppression impossible : le compte courant n'est pas a 0 (solde actuel : "
                             + client.getCompteBancaire().getSolde() + ")"
             );
         }
 
-        if (client.getCompteEpargne() != null && client.getCompteEpargne().getSolde() != 0.0) {
+        if (client.getCompteEpargne() != null && Math.abs(client.getCompteEpargne().getSolde()) > tolerance) {
             throw new IllegalStateException(
                     "Suppression impossible : le compte epargne n'est pas a 0 (solde actuel : "
                             + client.getCompteEpargne().getSolde() + ")"
             );
+        }
+
+        if (client.getCompteBancaire() != null) {
+            for (CarteBancaireEntity carte : client.getCompteBancaire().getCartes()) {
+                carte.setActive(false);
+            }
+            clientRepository.flush();
+            client.getCompteBancaire().getCartes().clear();
+            clientRepository.flush();
         }
 
         clientRepository.delete(client);

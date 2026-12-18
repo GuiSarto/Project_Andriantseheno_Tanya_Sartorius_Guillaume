@@ -17,7 +17,7 @@ public class CompteBancaireEntity {
     private LocalDate dateOuverture;
     private double decouvertAutorise = 1000.0;
 
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "compte_bancaire_id")
     private List<CarteBancaireEntity> cartes = new ArrayList<>();
 

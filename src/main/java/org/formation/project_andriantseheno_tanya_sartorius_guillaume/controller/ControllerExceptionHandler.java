@@ -28,6 +28,7 @@ public class ControllerExceptionHandler {
     @ResponseStatus(HttpStatus.CONFLICT)
     @ExceptionHandler(IllegalStateException.class)
     Map<String, String> handleBusinessException(IllegalStateException e) {
-        return Map.of("erreur", e.getMessage());
+        String message = e.getMessage() != null ? e.getMessage() : "Operation impossible";
+        return Map.of("erreur", message);
     }
 }
