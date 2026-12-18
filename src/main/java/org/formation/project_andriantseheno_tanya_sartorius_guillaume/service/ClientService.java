@@ -16,4 +16,6 @@ public interface ClientService {
     Optional<ClientDto> getClientById(Long id);
 
     Optional<ClientDto> updateClient(Long id, ClientUpdateDto dto);
+
+    boolean deleteClient(Long id);
 }

@@ -96,4 +96,32 @@ public class ClientServiceImpl implements ClientService {
             return clientMapper.toDto(existing);
         });
     }
+
+    @Override
+    @Transactional
+    public boolean deleteClient(Long id) {
+        Optional<ClientEntity> optionalClient = clientRepository.findById(id);
+        if (optionalClient.isEmpty()) {
+            return false;
+        }
+
+        ClientEntity client = optionalClient.get();
+
+        if (client.getCompteBancaire() != null && client.getCompteBancaire().getSolde() != 0.0) {
+            throw new IllegalStateException(
+                    "Suppression impossible : le compte courant n'est pas a 0 (solde actuel : "
+                            + client.getCompteBancaire().getSolde() + ")"
+            );
+        }
+
+        if (client.getCompteEpargne() != null && client.getCompteEpargne().getSolde() != 0.0) {
+            throw new IllegalStateException(
+                    "Suppression impossible : le compte epargne n'est pas a 0 (solde actuel : "
+                            + client.getCompteEpargne().getSolde() + ")"
+            );
+        }
+
+        clientRepository.delete(client);
+        return true;
+    }
 }

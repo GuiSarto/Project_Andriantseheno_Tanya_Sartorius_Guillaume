@@ -24,4 +24,10 @@ public class ControllerExceptionHandler {
                         )
                 );
     }
+
+    @ResponseStatus(HttpStatus.CONFLICT)
+    @ExceptionHandler(IllegalStateException.class)
+    Map<String, String> handleBusinessException(IllegalStateException e) {
+        return Map.of("erreur", e.getMessage());
+    }
 }
