@@ -143,6 +143,61 @@ OperationEntity --> TypeOperation
 
 ## Lancer et tester le projet
 
+### Actions : 
+
+#### Lecture des clients
+
 1. Ouvrir le projet dans IntelliJ.
 2. Lancer `ProjectAndriantsehenoTanyaSartoriusGuillaumeApplication`.
 3. Tester les routes sur `http://localhost:8080/clients`.
+4. Cela affichera : ```[
+    {
+        "id": 1,
+        "nom": "Dupont",
+        "prenom": "Jean",
+        "adresse": "10 rue de Paris",
+        "codePostal": "75001",
+        "ville": "Paris",
+        "telephone": "0601020304",
+        "numeroCompte": "CPT-9a0a5eb1",
+        "solde": 0.0,
+        "numeroCarte": "CARTE-1a124388"
+    },
+    {
+        "id": 2,
+        "nom": "Martin",
+        "prenom": "Sophie",
+        "adresse": "25 avenue de la République",
+        "codePostal": "69001",
+        "ville": "Lyon",
+        "telephone": "0611223344",
+        "numeroCompte": "CPT-5a4cd857",
+        "solde": 0.0,
+        "numeroCarte": "CARTE-a229037b"
+    },
+    {
+        "id": 3,
+        "nom": "Elan",
+        "prenom": "Pierre",
+        "adresse": null,
+        "codePostal": null,
+        "ville": null,
+        "telephone": null,
+        "numeroCompte": "CPT-38b33986",
+        "solde": 0.0,
+        "numeroCarte": "CARTE-f3dabdc4"
+    }
+]```
+
+#### Crée un client (cas avec toutes les informations et avec les informations required)
+
+Avec Rest Swagger, si on rentre uniquement le prénom et le nom, cela crée le client 
+```{
+  "nom": "Elan",
+  "prenom": "Pierre"
+}``` 
+
+Gestion d'erreur : Si une des informations obligatoires (prenom ou nom) est manquante, alors renvoie une ERROR 422 avec le message d'erreur associée. 
+
+##### Update un client
+
