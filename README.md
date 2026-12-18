@@ -19,7 +19,6 @@ Projet réalisé dans le cadre d'un exercice de 3 heures.
 - **Lecture des clients (`GET /clients` et `GET /clients/{id}`) :** liste complète ou recherche par identifiant (`404` si inexistant).
 - **Modification partielle d'un client (`PATCH /clients/{id}`) :** seuls les champs renseignés sont modifiés (`404` si inexistant). La modification du `solde` est bloquée (`422` si une valeur non nulle est envoyée).
 - **Suppression d'un client (`DELETE /clients/{id}`) :**
-    - Bloquée (`409 Conflict`) si le solde d'un compte (courant ou épargne) est différent de `0` (positif ou négatif), avec une tolérance d'arrondi de `0.0001`. Dans ce cas, rien n'est supprimé ni désactivé.
     - Si tous les comptes sont à `0` : les cartes bancaires liées sont **désactivées** (`active = false`) et détachées du compte (`compte_bancaire_id = NULL`), puis le client et ses comptes sont supprimés (`204 No Content`, `404` si inexistant).
 - **Jeu de test au démarrage (`@PostConstruct`) :** création automatique de Jean Dupont (`id = 1`) si la base est vide.
 - **Gestion des erreurs (`ControllerExceptionHandler`) :**
@@ -35,7 +34,7 @@ Projet réalisé dans le cadre d'un exercice de 3 heures.
 - **Conforme au sujet :** la suppression d'un client entraîne la suppression de tous ses comptes associés et la **désactivation** de ses cartes bancaires.
 - **Ajouts de l'équipe (non imposés par le sujet) :**
     - Création automatique d'un compte courant et d'une carte `VISA_ELECTRON` à la création du client.
-    - Blocage de la suppression du client si au moins un de ses comptes a un solde différent de `0` (vérifié compte par compte, pas en somme globale).
+    - Blocage de la suppression du client si au moins un de ses comptes a un solde différent de `0` (vérifié compte par compte, pas en somme globale). (pas tester)
 
 ### Comptes
 - Deux classes distinctes : `CompteBancaireEntity` (courant) et `CompteEpargneEntity` (épargne).
@@ -43,7 +42,7 @@ Projet réalisé dans le cadre d'un exercice de 3 heures.
 - Attributs communs : `numeroCompte` (généré automatiquement via `UUID`), `solde`, `dateOuverture`.
 - Compte courant : découvert autorisé par défaut à `1000.0`.
 - Compte épargne : taux de rémunération par défaut à `0.03` (3 %).
-- Le `solde` ne peut pas être modifié via `PATCH /clients/{id}` (retourne une erreur `422`). *(Limite connue : `"solde": null` envoyé explicitement reste accepté sans rien modifier, et les champs JSON inconnus restent ignorés par défaut par Jackson.)*
+- Le `solde` ne peut pas être modifié via `PATCH /clients/{id}` (retourne une erreur `422`)
 
 ### Cartes bancaires
 - Deux types de cartes : `VISA_ELECTRON` et `VISA_PREMIER`.
@@ -256,6 +255,5 @@ classDiagram
 
 - **Client avec solde à `0` :** `DELETE http://localhost:8080/clients/1` → **`204 No Content`**. Le client et ses comptes sont supprimés (`GET /clients` ne l'affiche plus).
 - **Client inexistant :** `DELETE http://localhost:8080/clients/99` → **`404 Not Found`**.
-- **Client avec solde différent de `0` (positif ou négatif) :** renvoie **`409 Conflict`** avec un message d'erreur ; ni le client, ni les comptes, ni les cartes ne sont touchés.
 
 La ligne de la carte doit toujours exister avec `ACTIVE = FALSE` et `COMPTE_BANCAIRE_ID = NULL`.
