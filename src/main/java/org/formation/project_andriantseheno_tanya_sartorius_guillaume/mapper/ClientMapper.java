@@ -2,6 +2,7 @@ package org.formation.project_andriantseheno_tanya_sartorius_guillaume.mapper;
 
 import org.formation.project_andriantseheno_tanya_sartorius_guillaume.dto.ClientCreateDto;
 import org.formation.project_andriantseheno_tanya_sartorius_guillaume.dto.ClientDto;
+import org.formation.project_andriantseheno_tanya_sartorius_guillaume.dto.ClientUpdateDto;
 import org.formation.project_andriantseheno_tanya_sartorius_guillaume.entity.ClientEntity;
 import org.springframework.stereotype.Component;
 
@@ -17,6 +18,27 @@ public class ClientMapper {
         entity.setVille(dto.ville());
         entity.setTelephone(dto.telephone());
         return entity;
+    }
+
+    public void updateEntity(ClientEntity target, ClientUpdateDto dto) {
+        if (dto.nom() != null) {
+            target.setNom(dto.nom());
+        }
+        if (dto.prenom() != null) {
+            target.setPrenom(dto.prenom());
+        }
+        if (dto.adresse() != null) {
+            target.setAdresse(dto.adresse());
+        }
+        if (dto.codePostal() != null) {
+            target.setCodePostal(dto.codePostal());
+        }
+        if (dto.ville() != null) {
+            target.setVille(dto.ville());
+        }
+        if (dto.telephone() != null) {
+            target.setTelephone(dto.telephone());
+        }
     }
 
     public ClientDto toDto(ClientEntity entity) {

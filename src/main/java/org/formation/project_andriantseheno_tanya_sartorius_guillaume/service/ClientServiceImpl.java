@@ -3,6 +3,7 @@ package org.formation.project_andriantseheno_tanya_sartorius_guillaume.service;
 import jakarta.annotation.PostConstruct;
 import org.formation.project_andriantseheno_tanya_sartorius_guillaume.dto.ClientCreateDto;
 import org.formation.project_andriantseheno_tanya_sartorius_guillaume.dto.ClientDto;
+import org.formation.project_andriantseheno_tanya_sartorius_guillaume.dto.ClientUpdateDto;
 import org.formation.project_andriantseheno_tanya_sartorius_guillaume.entity.CarteBancaireEntity;
 import org.formation.project_andriantseheno_tanya_sartorius_guillaume.entity.ClientEntity;
 import org.formation.project_andriantseheno_tanya_sartorius_guillaume.entity.CompteBancaireEntity;
@@ -85,5 +86,14 @@ public class ClientServiceImpl implements ClientService {
     public Optional<ClientDto> getClientById(Long id) {
         return clientRepository.findById(id)
                 .map(clientMapper::toDto);
+    }
+
+    @Override
+    @Transactional
+    public Optional<ClientDto> updateClient(Long id, ClientUpdateDto dto) {
+        return clientRepository.findById(id).map(existing -> {
+            clientMapper.updateEntity(existing, dto);
+            return clientMapper.toDto(existing);
+        });
     }
 }
