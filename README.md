@@ -1,67 +1,83 @@
-# Projet Spring Boot — ProxiBanqueSI
+# Projet Spring Boot - ProxiBanqueSI
 
-Projet réalisé dans le cadre d'un exercice de 3 heures.
+Projet realise dans le cadre d'un exercice de 3 heures.
 
 ## Choix techniques
 
 - **Langage / Framework :** Java avec Spring Boot
-- **Architecture :** Architecture en couches (`controller`, `service`, `repository`, `domain`)
-- **Modélisation JPA :** Pas d'héritage JPA — les variantes de comptes et de cartes sont gérées via des `enum` (`TypeCompte`, `TypeCarte`) pour garder un mapping simple et fiable.
+- **Architecture :** Architecture en couches (`entity`, `dto`, `mapper`, `repository`, `service`, `controller`)
+- **DTO :** `record` Java avec validation (`@Valid`, `@NotBlank`)
+- **Base de donnees :** Base embarquee H2 en memoire avec Spring Data JPA
+- **Modelisation JPA :** Pas d'heritage JPA. `CompteBancaireEntity` (compte courant) et `CompteEpargneEntity` sont deux classes distinctes. Les types de cartes et d'operations sont geres avec des `enum` (`TypeCarte`, `TypeOperation`). Un seul `id` par classe (pas d'id de correspondance en Java).
 
 ---
 
-## Décisions métier
+## Ce qui est fait et testable
+
+- Creation d'un client (`POST /clients`) avec creation automatique d'un compte courant (solde a 0, decouvert autorise a 1000) et d'une carte bancaire active (`VISA_ELECTRON`).
+- Liste de tous les clients (`GET /clients`).
+- Lecture d'un client par son id (`GET /clients/{id}`).
+- Creation d'un client de test au demarrage (`@PostConstruct`).
+- Verification des champs obligatoires (`nom` et `prenom`) avec `ControllerExceptionHandler`.
+
+---
+
+## Decisions metier
 
 ### Conseillers et Clients
-- C'est le conseiller qui effectue toutes les actions de gestion (le client n'effectue pas d'action).
-- Un client est rattaché à un conseiller.
-- Un conseiller peut gérer au maximum 10 clients.
-- Un conseiller peut créer, consulter, modifier et supprimer un client.
-- À la création d'un client, un compte courant et une carte bancaire liée à ce compte courant sont automatiquement créés.
-- Si on supprime un client, ses comptes et ses cartes sont supprimés avec lui (uniquement si tous ses comptes ont un solde à 0 €).
+- C'est le conseiller qui effectue toutes les actions de gestion.
+- Un conseiller peut gerer au maximum 10 clients.
+- A la creation d'un client, un compte courant et une carte bancaire liee a ce compte sont crees automatiquement.
+- Si on supprime un client, ses comptes et ses cartes sont supprimes avec lui (uniquement si tous ses comptes ont un solde a 0).
 
 ### Comptes
-- Il existe deux types de comptes : `COURANT` et `EPARGNE`.
-- Un client peut avoir au maximum un compte courant et un compte épargne.
-- Le compte courant a un découvert autorisé par défaut (1000 €).
-- Le compte épargne a un taux de rémunération par défaut (3 %).
-- Le numéro de compte est généré automatiquement à la création.
-- On ne peut pas supprimer un compte si son solde est différent de 0 € (positif ou négatif).
+- Deux classes distinctes : `CompteBancaireEntity` (courant) et `CompteEpargneEntity` (epargne).
+- Un client peut avoir au maximum un compte courant et un compte epargne.
+- Le compte courant a un decouvert autorise par defaut (1000).
+- Le compte epargne a un taux de remuneration par defaut (0.03 soit 3 %).
+- Le numero de compte est genere automatiquement a la creation.
+- On ne peut pas supprimer un compte si son solde est different de 0 (positif ou negatif).
 
 ### Cartes bancaires
 - Deux types de cartes : `VISA_ELECTRON` et `VISA_PREMIER`.
-- Une carte bancaire est rattachée uniquement au compte courant du client.
-- Une carte bancaire est créée automatiquement lors de la création du client (et de son compte courant).
-- Si le compte courant ou le client est supprimé, la carte associée est supprimée avec lui.
+- Une carte bancaire est rattachee uniquement au compte courant.
+- Une carte est creee automatiquement a la creation du client.
 
-### Opérations bancaires
-- Le conseiller peut créditer (ajouter de l'argent) et débiter (retirer de l'argent) un compte.
-- Un débit est refusé si le solde dépasse la limite autorisée (0 € pour une épargne, -1000 € par défaut pour un compte courant).
-- On garde un historique des opérations effectuées.
+### Operations bancaires
+- Le conseiller peut crediter (ajouter de l'argent) et debiter (retirer de l'argent) un compte.
+- Un debit est refuse si le solde depasse la limite autorisee (0 pour une epargne, -1000 par defaut pour un compte courant).
+- Historique des operations effectuees sur chaque compte.
 
 ---
 
-## Mis de côté (hors périmètre sur les 3h)
+## Pas encore code (manque de temps sur les 3h)
 
-- La gestion des agences, des gérants et l'audit des comptes à découvert.
-- La gestion des clients fortunés.
-- La simulation de crédit.
-- L'authentification et la sécurité (login / mots de passe).
+- Routes pour gerer les conseillers et la limite de 10 clients.
+- Modification et suppression d'un client et de ses comptes (regle du solde a 0).
+- Routes pour ouvrir un compte epargne.
+- Routes pour crediter, debiter et consulter l'historique des operations.
+
+## Mis de cote (hors perimetre)
+
+- La gestion des agences, des gerants et l'audit des comptes a decouvert.
+- La gestion des clients fortunes.
+- La simulation de credit.
+- L'authentification et la securite (login / mots de passe).
 - L'interface graphique (API REST uniquement).
 
 ---
 
-## Diagramme de classes UML (sans héritage JPA)
+## Diagramme de classes UML
 
 ```mermaid
 classDiagram
-    class Conseiller {
+    class ConseillerEntity {
         -Long id
         -String nom
         -String prenom
     }
 
-    class Client {
+    class ClientEntity {
         -Long id
         -String nom
         -String prenom
@@ -71,34 +87,34 @@ classDiagram
         -String telephone
     }
 
-    class Compte {
+    class CompteBancaireEntity {
         -Long id
         -String numeroCompte
-        -TypeCompte type
-        -BigDecimal solde
+        -double solde
         -LocalDate dateOuverture
-        -BigDecimal decouvertAutorise
-        -BigDecimal tauxRemuneration
+        -double decouvertAutorise
     }
 
-    class CarteBancaire {
+    class CompteEpargneEntity {
+        -Long id
+        -String numeroCompte
+        -double solde
+        -LocalDate dateOuverture
+        -double tauxRemuneration
+    }
+
+    class CarteBancaireEntity {
         -Long id
         -String numeroCarte
         -TypeCarte type
         -boolean active
     }
 
-    class Operation {
+    class OperationEntity {
         -Long id
         -TypeOperation type
-        -BigDecimal montant
+        -double montant
         -LocalDateTime dateOperation
-    }
-
-    class TypeCompte {
-        <<enumeration>>
-        COURANT
-        EPARGNE
     }
 
     class TypeCarte {
@@ -113,19 +129,20 @@ classDiagram
         DEBIT
     }
 
-    Conseiller "1" --> "0..10" Client : gère
-    Client "1" *-- "1..2" Compte : possède (1 courant, 0..1 épargne)
-    Compte "1" *-- "0..*" CarteBancaire : associe (si COURANT)
-Compte "1" o-- "0..*" Operation : enregistre
-Compte --> TypeCompte
-CarteBancaire --> TypeCarte
-Operation --> TypeOperation
+    ConseillerEntity "1" --> "0..10" ClientEntity : gere
+    ClientEntity "1" *-- "1" CompteBancaireEntity : possede
+    ClientEntity "1" *-- "0..1" CompteEpargneEntity : possede
+    CompteBancaireEntity "1" *-- "1..*" CarteBancaireEntity : associe
+    CompteBancaireEntity "1" --> "0..*" OperationEntity : enregistre
+    CompteEpargneEntity "1" --> "0..*" OperationEntity : enregistre
+CarteBancaireEntity --> TypeCarte
+OperationEntity --> TypeOperation
 ```
 
 ---
 
-## Lancer le projet
+## Lancer et tester le projet
 
 1. Ouvrir le projet dans IntelliJ.
-2. Lancer la classe principale Spring Boot.
-3. Tester les routes via Postman ou le client HTTP d'IntelliJ sur `http://localhost:8080`.
+2. Lancer `ProjectAndriantsehenoTanyaSartoriusGuillaumeApplication`.
+3. Tester les routes sur `http://localhost:8080/clients`.
