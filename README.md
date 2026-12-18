@@ -6,7 +6,6 @@ Projet réalisé dans le cadre d'un exercice de 3 heures.
 
 - **Langage / Framework :** Java avec Spring Boot
 - **Architecture :** Architecture en couches (`controller`, `service`, `repository`, `domain`)
-- **Base de données :** Base de données embarquée H2
 - **Modélisation JPA :** Pas d'héritage JPA — les variantes de comptes et de cartes sont gérées via des `enum` (`TypeCompte`, `TypeCarte`) pour garder un mapping simple et fiable.
 
 ---
